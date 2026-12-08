@@ -45,11 +45,8 @@ export function vizRoute(env: AppEnv): express.Router {
         return;
       }
 
-      // Fuseki returns PREFIX syntax; rdflib expects @prefix syntax
-      const body = (await resp.text()).replace(
-        /^PREFIX\s+(\S+)\s+(<[^>]+>)/gm,
-        '@prefix $1 $2 .'
-      );
+      // Fuseki writes SPARQL-style PREFIX directives; rdflib parses them from 2.4.2 on.
+      const body = await resp.text();
       const graph = rdflib.graph();
       rdflib.parse(body, graph, uri, 'text/turtle');
 
